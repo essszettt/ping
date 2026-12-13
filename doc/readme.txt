@@ -1,12 +1,12 @@
-__/\\\\\\\\\\\\\____/\\\\\\\\\\\__/\\\\\_____/\\\_____/\\\\\\\\\\\\_        
- _\/\\\/////////\\\_\/////\\\///__\/\\\\\\___\/\\\___/\\\//////////__       
-  _\/\\\_______\/\\\_____\/\\\_____\/\\\/\\\__\/\\\__/\\\_____________      
-   _\/\\\\\\\\\\\\\/______\/\\\_____\/\\\//\\\_\/\\\_\/\\\____/\\\\\\\_     
-    _\/\\\/////////________\/\\\_____\/\\\\//\\\\/\\\_\/\\\___\/////\\\_    
-     _\/\\\_________________\/\\\_____\/\\\_\//\\\/\\\_\/\\\_______\/\\\_   
-      _\/\\\_________________\/\\\_____\/\\\__\//\\\\\\_\/\\\_______\/\\\_  
-       _\/\\\______________/\\\\\\\\\\\_\/\\\___\//\\\\\_\//\\\\\\\\\\\\/__ 
-        _\///______________\///////////__\///_____\/////___\////////////____
+____/\\\\\\\\\\\\\____/\\\\\\\\\\\__/\\\\\_____/\\\_____/\\\\\\\\\\\\___
+ ___\/\\\/////////\\\_\/////\\\///__\/\\\\\\___\/\\\___/\\\//////////____
+  ___\/\\\_______\/\\\_____\/\\\_____\/\\\/\\\__\/\\\__/\\\_______________
+   ___\/\\\\\\\\\\\\\/______\/\\\_____\/\\\//\\\_\/\\\_\/\\\____/\\\\\\\___
+    ___\/\\\/////////________\/\\\_____\/\\\\//\\\\/\\\_\/\\\___\/////\\\___
+     ___\/\\\_________________\/\\\_____\/\\\_\//\\\/\\\_\/\\\_______\/\\\___
+      ___\/\\\_________________\/\\\_____\/\\\__\//\\\\\\_\/\\\_______\/\\\___
+       ___\/\\\______________/\\\\\\\\\\\_\/\\\___\//\\\\\_\//\\\\\\\\\\\\/____
+        ___\///______________\///////////__\///_____\/////___\////////////______
 
 
 Anwendung, um Verfügbarkeit von Rechnern über Ethernet zu prüfen (ICMP-PING).
@@ -19,7 +19,7 @@ gesendet. Über die Option "c" ("count") kann die Anzahl der auszuführenden PIN
 angegeben werden. Wird "0" als Wert übergeben, erfolgen die PINGs in einer
 Schleife, die manuell abgebrochen werden muß (CAPS+C, CAPS+Q, BREAK).
 
-ACHTUNG: Die Baudrate der Schnittstelle zur Kommunikation kit dem ESP8266 muß
+ACHTUNG: Die Baudrate der Schnittstelle zur Kommunikation mit dem ESP8266 muß
          auf "115200 bit/s" gesetzt sein (default).
 
 ________________________________________________________________________________
@@ -29,8 +29,8 @@ PING host [-c x][-i x][-q][-h|-v|-V]
 
   host         Adresse des zu prüfenden Rechners
   -c[ount]     Anzahl der auszuführenden PINGs
-  -i[nterval]  Pause zwischen einzelner PINGs in [ms]
-  -q[uiet]     Keine AUgabe von Statusinformationen
+  -i[nterval]  Pause zwischen einzelnen PINGs in [ms]
+  -q[uiet]     Keine Ausgabe von Statusinformationen
   -h[elp]      Ausgabe dieser Hilfe
   -v[ersion]   Ausgabe der Versionsinformation
   -V[ersion]   Ausgabe der erweiterten Versionsinformation des ESP8266
