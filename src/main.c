@@ -48,9 +48,9 @@
 #include <arch/zxn.h>
 #include <arch/zxn/esxdos.h>
 #include <input.h>
-#include <input/input_zx.h>
 
 #include "libzxn.h"
+#include "libdrv.h"
 #include "libuart.h"
 #include "libesp.h"
 #include "ping.h"
@@ -59,6 +59,10 @@
 /*============================================================================*/
 /*                               Defines                                      */
 /*============================================================================*/
+#if defined(__SDCC)
+/* warning 323: Function main should be void main(void) or int main(void) */
+#pragma disable_warning 323
+#endif
 
 /*============================================================================*/
 /*                               Namespaces                                   */
@@ -362,7 +366,7 @@ int showHelp(void)
 
   app_printf(stdout, "%s\n\n", VER_FILEDESCRIPTION_STR);
 
-  app_printf(stdout, "%s host [-c x][-i x][-q][-h][-v][-V]\n\n", acAppName);
+  app_printf(stdout, "%s host [-c x][-i x][-q][-h|-v|-V]\n\n", acAppName);
   //                  0.........1.........2.........3.
   app_printf(stdout, " host        host to ping\n");
   app_printf(stdout, " -c[ount]    stop after x pings\n");
@@ -392,8 +396,8 @@ int showInfo(void)
   if (ESX_DOSVERSION_NEXTOS_48K != (uiVersion = esx_m_dosversion()))
   {
     snprintf(acBuffer, sizeof(acBuffer), "NextOS %u.%02u",
-             ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion),
-             ESX_DOSVERSION_NEXTOS_MINOR(uiVersion));
+             zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion)),
+             zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MINOR(uiVersion)));
   }
   else
   {
@@ -401,7 +405,9 @@ int showInfo(void)
   }
 
   //                  0.........1.........2.........3.
-  app_printf(stdout, " Version %s (%s)\n", VER_FILEVERSION_STR, acBuffer);
+  app_printf(stdout, " version " VER_FILEVERSION_STR " (%s)\n", acBuffer);
+  app_printf(stdout, " version " ZXN_VERSION_STR " (" ZXN_PRODUCTNAME_STR ")\n");
+  app_printf(stdout, " version " DRV_VERSION_STR " (" DRV_PRODUCTNAME_STR ")\n");
   app_printf(stdout, " Stefan Zell (info@diezells.de)\n");
 
   return EOK;
@@ -413,45 +419,91 @@ int showInfo(void)
 /*----------------------------------------------------------------------------*/
 int showInfoEx(void)
 {
+  int iReturn = EOK;
+
   char_t acBuffer[0x10];
 
   strncpy(acBuffer, VER_INTERNALNAME_STR, sizeof(acBuffer));
   strupr(acBuffer);
 
-  app_printf(stdout, "%s: Espressif ESP8266\n", acBuffer);
-
-  /* Initialize UART/ESP */
-  esp_flush(&g_tState.tEsp);
-
-  /* Read version information */
-  if (EOK == esp_transmit(&g_tState.tEsp, sCMD_AT_GMR "\r\n"))
+  /* --- Check ESP availability --------------------------------------------- */
+  if (EOK == (iReturn = esp_transmit(&g_tState.tEsp, sCMD_AT "\r\n")))
   {
-    while (ESP_LINE_DATA == esp_receive_ex(&g_tState.tEsp, g_tState.esp.acRxBuffer, sizeof(g_tState.esp.acRxBuffer)))
+    bool bBreak = false;
+
+    do
     {
-      zxn_rtrim(g_tState.esp.acRxBuffer);
-      app_printf(stdout, " %s\n", g_tState.esp.acRxBuffer);
+      switch (esp_receive_ex(&g_tState.tEsp, g_tState.esp.acRxBuffer, sizeof(g_tState.esp.acRxBuffer)))
+      {
+        case ESP_LINE_DATA:
+          break;
+
+        case ESP_LINE_OK:
+          iReturn = ENOTSUP;
+          bBreak  = true;
+          break;
+
+        case ESP_LINE_ERROR:
+        case ESP_LINE_FAIL:
+        case ESP_LINE_FATAL:
+          app_printf(stderr, "ESP8266 not found\n");
+          iReturn = ENOTSUP;
+          bBreak  = true;
+          break;
+
+        default:
+          app_printf(stderr, "Unknown error <o>\n");
+          iReturn = EUNKNOWN;
+          bBreak  = true;
+          break;
+      }
     }
+    while (!bBreak);
   }
   else
   {
     app_printf(stderr, "unable to send " sCMD_AT_GMR " to ESP8266\n");
+    iReturn = ENOTSUP;
   }
 
-  /* Read local IP addresses */
-  if (EOK == esp_transmit(&g_tState.tEsp, sCMD_AT_CIPSTA_CUR "?" "\r\n"))
+  /* --- Print version information ------------------------------------------ */
+  if (EOK == iReturn)
   {
-    while (ESP_LINE_DATA == esp_receive_ex(&g_tState.tEsp, g_tState.esp.acRxBuffer, sizeof(g_tState.esp.acRxBuffer)))
+    app_printf(stdout, "%s: Espressif ESP8266\n", acBuffer);
+
+    /* Initialize UART/ESP */
+    esp_flush(&g_tState.tEsp);
+
+    /* Read version information */
+    if (EOK == esp_transmit(&g_tState.tEsp, sCMD_AT_GMR "\r\n"))
     {
-      zxn_rtrim(g_tState.esp.acRxBuffer);
-      app_printf(stdout, " %s\n", g_tState.esp.acRxBuffer);
+      while (ESP_LINE_DATA == esp_receive_ex(&g_tState.tEsp, g_tState.esp.acRxBuffer, sizeof(g_tState.esp.acRxBuffer)))
+      {
+        zxn_rtrim(g_tState.esp.acRxBuffer);
+        app_printf(stdout, " %s\n", g_tState.esp.acRxBuffer);
+      }
+    }
+    else
+    {
+      app_printf(stderr, "unable to send " sCMD_AT_GMR " to ESP8266\n");
+    }
+
+    /* Read local IP addresses */
+    if (EOK == esp_transmit(&g_tState.tEsp, sCMD_AT_CIPSTA_CUR "?" "\r\n"))
+    {
+      while (ESP_LINE_DATA == esp_receive_ex(&g_tState.tEsp, g_tState.esp.acRxBuffer, sizeof(g_tState.esp.acRxBuffer)))
+      {
+        zxn_rtrim(g_tState.esp.acRxBuffer);
+        app_printf(stdout, " %s\n", g_tState.esp.acRxBuffer);
+      }
+    }
+    else
+    {
+      app_printf(stderr, "unable to send " sCMD_AT_CIPSTA_CUR " to ESP8266\n");
     }
   }
-  else
-  {
-    app_printf(stderr, "unable to send " sCMD_AT_CIPSTA_CUR " to ESP8266\n");
-  }
 
-  return EOK;
+  return iReturn;
 }
 
 
@@ -468,11 +520,7 @@ int ping(void)
 
   /* Create PING command */
   snprintf(g_tState.esp.acTxBuffer, sizeof(g_tState.esp.acTxBuffer), sCMD_AT_PING "=\"%s\"\r\n", g_tState.acHost);
-
-#if 0
-  putchar(0x04);
-  putchar(0x00);
-#endif
+  DBGPRINTF("%s", g_tState.esp.acTxBuffer);
 
   app_printf(stdout, "pinging %s ..\n", g_tState.acHost);
 
@@ -559,13 +607,6 @@ int ping(void)
       }
     }
 
-   #if 0
-    if (in_key_pressed(IN_KEY_SCANCODE_SPACE | 0x8000)) /* CAPS + SPACE */
-    {
-      bFinished = true;
-    } 
-   #endif
-
     /* Count reached ? */
     if (0 != g_tState.uiCount)
     {
@@ -601,11 +642,6 @@ int ping(void)
   }
 
 EXIT_PING:
-
-#if 0
-  putchar(0x04);
-  putchar(0x01);
-#endif
 
   return (EOK != iReturn ? iReturn : (0 != g_tState.stats.uiPongs ? EOK : ETIMEOUT));
 }

@@ -55,6 +55,11 @@ Maximum length of a AT command to ESP8266
 #define uiMAX_LEN_CMD (0x80)
 
 /*!
+ESP command to check, if ESP is available
+*/
+#define sCMD_AT "AT"
+
+/*!
 ESP command to send a PING request
 */
 #define sCMD_AT_PING "AT+PING"

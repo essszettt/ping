@@ -18,6 +18,8 @@ RM := rm -f
 MV := mv -f
 endif
 
+HDF := hdfmonkey
+
 ### Build Type #########################
 BUILD ?= release
 
@@ -73,7 +75,9 @@ endif
 CC = zcc
 
 ### Build Target #######################
-all: libdrv libzxn
+all: $(APPNAME)
+
+$(APPNAME): libdrv libzxn
 	$(CC) +$(TARGET) $(CFLAGS) $(SRCS) $(LDFLAGS)
 ifeq ($(APPTYPE), dotn)
 ifeq ($(OS),Windows_NT)
@@ -83,10 +87,14 @@ endif
 endif
 
 libdrv:
-	$(MAKE) -C $(LIB_DIR)/libdrv/build BUILD=$(BUILD)
+	@$(MAKE) -C $(LIB_DIR)/libdrv/build BUILD=$(BUILD) --no-print-directory
 
 libzxn:
-	$(MAKE) -C $(LIB_DIR)/libzxn/build BUILD=$(BUILD)
+	@$(MAKE) -C $(LIB_DIR)/libzxn/build BUILD=$(BUILD) --no-print-directory
+
+### Push to emulator image #############
+push:
+	$(HDF) put "$(ZXN_IMAGE_PATH)/$(ZXN_IMAGE_NAME)" $(APPNAME) "/dot"
 
 ### Cleanup Build Files ################
 clean:
@@ -96,5 +104,5 @@ clean:
 	@$(RM) $(wildcard $(BLD_DIR)/*.sym)
 	@$(RM) $(wildcard $(SRC_DIR)/*.lis)
 	@$(RM) $(wildcard $(SRC_DIR)/*.sym)
-	@$(MAKE) -C $(LIB_DIR)/libdrv/build clean
-	@$(MAKE) -C $(LIB_DIR)/libzxn/build clean
+	@$(MAKE) -C $(LIB_DIR)/libdrv/build clean --no-print-directory
+	@$(MAKE) -C $(LIB_DIR)/libzxn/build clean --no-print-directory
