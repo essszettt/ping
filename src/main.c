@@ -421,10 +421,8 @@ int showInfoEx(void)
 {
   int iReturn = EOK;
 
-  char_t acBuffer[0x10];
-
-  strncpy(acBuffer, VER_INTERNALNAME_STR, sizeof(acBuffer));
-  strupr(acBuffer);
+  /* Initialize UART/ESP */
+  esp_flush(&g_tState.tEsp);
 
   /* --- Check ESP availability --------------------------------------------- */
   if (EOK == (iReturn = esp_transmit(&g_tState.tEsp, sCMD_AT "\r\n")))
@@ -445,14 +443,12 @@ int showInfoEx(void)
 
         case ESP_LINE_ERROR:
         case ESP_LINE_FAIL:
-        case ESP_LINE_FATAL:
-          app_printf(stderr, "ESP8266 not found\n");
+        case ESP_LINE_FATAL: /* timeout, ... */
           iReturn = ENOTSUP;
           bBreak  = true;
           break;
 
         default:
-          app_printf(stderr, "Unknown error <o>\n");
           iReturn = EUNKNOWN;
           bBreak  = true;
           break;
@@ -462,17 +458,19 @@ int showInfoEx(void)
   }
   else
   {
-    app_printf(stderr, "unable to send " sCMD_AT_GMR " to ESP8266\n");
+    app_printf(stderr, "unable to send " sCMD_AT " to ESP8266\n");
     iReturn = ENOTSUP;
   }
 
   /* --- Print version information ------------------------------------------ */
   if (EOK == iReturn)
   {
-    app_printf(stdout, "%s: Espressif ESP8266\n", acBuffer);
+    char_t acBuffer[0x10];
 
-    /* Initialize UART/ESP */
-    esp_flush(&g_tState.tEsp);
+    strncpy(acBuffer, VER_INTERNALNAME_STR, sizeof(acBuffer));
+    strupr(acBuffer);
+
+    app_printf(stdout, "%s: Espressif ESP8266\n", acBuffer);
 
     /* Read version information */
     if (EOK == esp_transmit(&g_tState.tEsp, sCMD_AT_GMR "\r\n"))
@@ -501,6 +499,14 @@ int showInfoEx(void)
     {
       app_printf(stderr, "unable to send " sCMD_AT_CIPSTA_CUR " to ESP8266\n");
     }
+  }
+  else if (ENOTSUP == iReturn)
+  {
+    app_printf(stderr, "ESP8266 not found\n");
+  }
+  else
+  {
+    app_printf(stderr, "unexpected error: %d\n", iReturn);
   }
 
   return iReturn;
