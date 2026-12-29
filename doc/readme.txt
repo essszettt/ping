@@ -53,6 +53,7 @@ VERSIONSGESCHICHTE
 0.0.11  Verwendung der neuen Bibliothek "libdrv" für UART & ESP
 0.1.0   Unterstützung für NextZXOS 2.10; Unterstützung für z88dk 2.5; Test auf
         Verfügbarkeit des ESP8266 korrigiert
+0.1.1   Suche nach dem ESP8266 fuer erweiterte Infos korrigiert
 
 ________________________________________________________________________________
-Stefan Zell, 13.12.2026
+Stefan Zell, 29.12.2026

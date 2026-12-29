@@ -405,9 +405,9 @@ int showInfo(void)
   }
 
   //                  0.........1.........2.........3.
-  app_printf(stdout, " version " VER_FILEVERSION_STR " (%s)\n", acBuffer);
-  app_printf(stdout, " version " ZXN_VERSION_STR " (" ZXN_PRODUCTNAME_STR ")\n");
-  app_printf(stdout, " version " DRV_VERSION_STR " (" DRV_PRODUCTNAME_STR ")\n");
+  app_printf(stdout, " Version " VER_FILEVERSION_STR " (%s)\n", acBuffer);
+  app_printf(stdout, "         " ZXN_VERSION_STR " (" ZXN_PRODUCTNAME_STR ")\n");
+  app_printf(stdout, "         " DRV_VERSION_STR " (" DRV_PRODUCTNAME_STR ")\n");
   app_printf(stdout, " Stefan Zell (info@diezells.de)\n");
 
   return EOK;
@@ -439,7 +439,7 @@ int showInfoEx(void)
           break;
 
         case ESP_LINE_OK:
-          iReturn = ENOTSUP;
+          iReturn = EOK;
           bBreak  = true;
           break;
 

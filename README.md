@@ -33,3 +33,4 @@ By default five PINGs are sent per host. The number of PINGs can be specified by
 - 0.0.10  Fixed timeouts in UART communication (tested on MAME without ESP8255)
 - 0.0.11  Using new static library for UART & ESP (based on old code)
 - 0.1.0   Support for NextZXOS 2.10; support for z88dk 2.5; check for ESP fixed
+- 0.1.1   Fixed searching for ESP8266 to acquire extended version information
